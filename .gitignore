@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# MLflow tracking data (large, local only)
+mlflow_tracking/
+mlruns/
+mlartifacts/
+
+# Data (download from Kaggle/IBM instead of committing)
+*.csv
+
+# OS
+.DS_Store
