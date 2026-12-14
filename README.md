@@ -2,17 +2,17 @@
 
 Predicts which telecom customers are likely to cancel, explains why, and picks a decision threshold that minimises retention-campaign cost.
 
-**🔗 Live demo:** https://YOUR-APP.streamlit.app
+**🔗 Live demo:** https://telco-churn-wqufzv9zas5p3hwsx7uia6.streamlit.app/
 
 ## Results (test set, used once)
 
 | Metric | Value |
 |---|---|
 | Model | XGBoost (Optuna-tuned) |
-| ROC-AUC | 0.849 |
-| PR-AUC | 0.667 |
-| Churn recall / precision | 69% / 60% |
-| Decision threshold | 0.64 (cost-optimal on validation) |
+| ROC-AUC | 0.848 |
+| PR-AUC | 0.664 |
+| Churn recall / precision | 98% / 36% |
+| Decision threshold | 0.13 (cost-optimal on validation, recall ≥ 80%) |
 
 ## Approach
 
@@ -21,7 +21,7 @@ Predicts which telecom customers are likely to cancel, explains why, and picks a
 3. scikit-learn `Pipeline` with one-hot encoding
 4. Baselines (Logistic Regression, Random Forest, LightGBM, XGBoost) with 5-fold CV
 5. XGBoost tuned with Optuna on CV PR-AUC (training set only)
-6. Threshold chosen on validation by minimising business cost
+6. Threshold chosen on validation by minimising business cost ($30 offer, 50% success rate, recall ≥ 80%)
 7. Final evaluation on the untouched test set
 8. SHAP explanations → business recommendations
 9. Experiments tracked with MLflow (SQLite backend)
