@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predicting Customer Churn | Harshal Kane</title>
+<meta name="description" content="A machine-learning project that spots telecom customers who are about to cancel, explains why, and helps a retention team act first.">
+<style>
+  :root{
+    --ink:#1b1f24; --muted:#5b6470; --line:#e4e7eb; --bg:#fbfbfa; --card:#ffffff;
+    --accent:#d6453d; --accent-soft:#fdecea; --blue:#2f6fae; --blue-soft:#eaf2fa;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       color:var(--ink);background:var(--bg);line-height:1.6;font-size:17px}
+  .wrap{max-width:960px;margin:0 auto;padding:0 24px}
+  header{background:#14181d;color:#fff;padding:72px 0 64px}
+  header .eyebrow{color:#f2a29d;font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+  header h1{font-size:44px;line-height:1.15;margin:12px 0 16px;max-width:760px}
+  header p.lede{font-size:20px;color:#c9ced5;max-width:700px;margin:0 0 32px}
+  .btns{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-block;padding:13px 22px;border-radius:8px;font-weight:600;text-decoration:none;font-size:16px}
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.primary:hover{background:#bf3a33}
+  .btn.ghost{border:1px solid #4a525c;color:#fff}
+  .btn.ghost:hover{background:#232930}
+  section{padding:64px 0;border-bottom:1px solid var(--line)}
+  section:last-of-type{border-bottom:none}
+  h2{font-size:30px;margin:0 0 8px}
+  .sub{color:var(--muted);margin:0 0 32px;max-width:680px}
+  .grid{display:grid;gap:20px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px}
+  .card h3{margin:0 0 6px;font-size:18px}
+  .card p{margin:0;color:var(--muted);font-size:16px}
+  .step-num{display:inline-flex;width:32px;height:32px;border-radius:50%;background:var(--blue-soft);
+            color:var(--blue);font-weight:700;align-items:center;justify-content:center;margin-bottom:12px}
+  .stat{font-size:44px;font-weight:700;line-height:1;margin-bottom:10px;color:var(--accent)}
+  .stat.blue{color:var(--blue)}
+  .driver{display:flex;gap:16px;align-items:flex-start}
+  .driver .tag{flex:none;background:var(--accent-soft);color:var(--accent);font-weight:700;
+               border-radius:8px;padding:6px 10px;font-size:14px;white-space:nowrap}
+  .driver p{margin:4px 0 0}
+  figure{margin:32px 0 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  figure img{width:100%;height:auto;display:block}
+  figcaption{color:var(--muted);font-size:15px;margin-top:10px}
+  .note{background:var(--blue-soft);border-left:4px solid var(--blue);padding:16px 20px;border-radius:8px;margin-top:28px;font-size:16px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:15px}
+  details{margin-top:24px}
+  summary{cursor:pointer;font-weight:600;color:var(--blue)}
+  footer{padding:40px 0 56px;color:var(--muted);font-size:15px}
+  footer a{color:var(--blue)}
+  @media (max-width:760px){
+    header h1{font-size:32px} header p.lede{font-size:18px}
+    .g3,.g2{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Machine learning project · Harshal Kane</div>
+    <h1>Spotting customers who are about to leave, before they do</h1>
+    <p class="lede">A phone and internet company loses money every time a customer cancels. I built a model that flags the customers most likely to leave, explains why, and tells the retention team who to call first.</p>
+    <div class="btns">
+      <a class="btn primary" href="https://telco-churn-wqufzv9zas5p3hwsx7uia6.streamlit.app/" target="_blank" rel="noopener">Try the live demo →</a>
+      <a class="btn ghost" href="https://github.com/Hkane2/telco-churn" target="_blank" rel="noopener">See the code on GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section>
+  <div class="wrap">
+    <h2>The problem in one minute</h2>
+    <p class="sub">"Churn" means a customer cancelling their subscription. Keeping an existing customer is usually much cheaper than winning a new one, so companies want to reach unhappy customers early, with a discount or a better plan.</p>
+    <div class="grid g3">
+      <div class="card">
+        <h3>The data</h3>
+        <p>7,043 customer records from IBM's public Telco Customer Churn dataset: their plan, services, bills and how long they've been a customer.</p>
+      </div>
+      <div class="card">
+        <h3>The challenge</h3>
+        <p>About 1 in 4 customers left. The company can't call everyone, so it needs to know <em>which</em> customers to focus on.</p>
+      </div>
+      <div class="card">
+        <h3>The goal</h3>
+        <p>Give each customer a risk score, flag the risky ones, and show the reasons, so the team knows what to offer them.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>What the model achieved</h2>
+    <p class="sub">Measured on 1,409 customers the model had never seen before, so these numbers reflect how it would do in real life.</p>
+    <div class="grid g3">
+      <div class="card">
+        <div class="stat">98%</div>
+        <h3>of leaving customers caught</h3>
+        <p>Out of every 100 customers who were about to cancel, the model flagged 98 of them in time.</p>
+      </div>
+      <div class="card">
+        <div class="stat blue">~40%</div>
+        <h3>lower cost than doing nothing</h3>
+        <p>On the validation data, running a retention campaign with this model cut the estimated cost of lost customers from about $340k to $203k.</p>
+      </div>
+      <div class="card">
+        <div class="stat blue">0.85</div>
+        <h3>ranking score (out of 1.0)</h3>
+        <p>How well the model puts risky customers above safe ones. 0.5 would be a coin flip; 1.0 would be perfect.</p>
+      </div>
+    </div>
+    <div class="note"><strong>A deliberate trade-off:</strong> about 1 in 3 customers the model flags actually leaves. That's on purpose. A retention offer (assumed $30) is cheap compared with losing a customer's whole year of bills, so it pays to cast a wide net rather than miss someone.</div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Why customers leave</h2>
+    <p class="sub">The model doesn't just give a score. It also explains which factors pushed each customer's risk up or down. Across all customers, these stood out:</p>
+    <div class="grid g2">
+      <div class="card driver"><span class="tag">#1</span><div><h3>Month-to-month contracts</h3><p>About 4 in 10 of these customers left, compared with roughly 3 in 100 on two-year contracts.</p></div></div>
+      <div class="card driver"><span class="tag">#2</span><div><h3>New customers</h3><p>The first few months are the riskiest. Long-standing customers rarely leave.</p></div></div>
+      <div class="card driver"><span class="tag">#3</span><div><h3>Fibre-optic internet</h3><p>These customers pay more but leave more often, a hint at price or service-quality issues.</p></div></div>
+      <div class="card driver"><span class="tag">#4</span><div><h3>No security or tech support</h3><p>Customers without these add-ons are far more likely to cancel.</p></div></div>
+      <div class="card driver"><span class="tag">#5</span><div><h3>Paying by electronic check</h3><p>The payment method with the highest cancellation rate, above automatic card or bank payments.</p></div></div>
+      <div class="card driver"><span class="tag">#6</span><div><h3>High monthly bills</h3><p>The more a customer pays each month, the more likely they are to shop around.</p></div></div>
+    </div>
+    <figure>
+      <img src="figures/eda_categorical.png" alt="Bar charts of churn rate by contract type, internet service, payment method, tech support, online security and paperless billing" loading="lazy">
+      <figcaption>Share of customers who left, by group. The dashed line is the overall average (about 1 in 4).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>What I'd recommend to the business</h2>
+    <p class="sub">Turning the findings into actions a retention team could start on tomorrow.</p>
+    <div class="grid g2">
+      <div class="card"><h3>Reward longer contracts</h3><p>Offer a discount for switching from month-to-month to a 1- or 2-year plan.</p></div>
+      <div class="card"><h3>Look after new customers</h3><p>Check in during the first six months, when customers are most likely to leave.</p></div>
+      <div class="card"><h3>Review the fibre service</h3><p>Investigate whether price or quality is driving fibre customers away.</p></div>
+      <div class="card"><h3>Bundle support add-ons</h3><p>Include tech support and online security for high-risk customers, and nudge them toward automatic payments.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>How I built it</h2>
+    <p class="sub">The same careful process a data science team would follow in production.</p>
+    <div class="grid g3">
+      <div class="card"><div class="step-num">1</div><h3>Explore &amp; clean</h3><p>Checked the data for gaps and patterns before modelling.</p></div>
+      <div class="card"><div class="step-num">2</div><h3>Fair testing</h3><p>Kept 20% of customers locked away and tested on them only once, at the very end.</p></div>
+      <div class="card"><div class="step-num">3</div><h3>Compare models</h3><p>Tried four approaches and picked the strongest (XGBoost), then fine-tuned it.</p></div>
+      <div class="card"><div class="step-num">4</div><h3>Think in dollars</h3><p>Chose the cut-off for "high risk" by minimising business cost, not a default setting.</p></div>
+      <div class="card"><div class="step-num">5</div><h3>Explain every score</h3><p>Used SHAP to show why each customer got their score, so the team can trust it.</p></div>
+      <div class="card"><div class="step-num">6</div><h3>Ship it</h3><p>Deployed an interactive web app where anyone can score a customer or upload a list.</p></div>
+    </div>
+
+    <details>
+      <summary>Technical details for engineers</summary>
+      <div class="card" style="margin-top:16px">
+        <p style="color:var(--ink)">Stratified 60/20/20 split · scikit-learn Pipeline with one-hot encoding · baselines (Logistic Regression, Random Forest, LightGBM, XGBoost) compared with 5-fold CV · XGBoost tuned with Optuna on CV PR-AUC · threshold 0.13 chosen on validation by minimising business cost ($30 offer, 50% success rate, recall ≥ 80%) · test ROC-AUC 0.848, PR-AUC 0.664, recall 98%, precision 36% · SHAP explanations · MLflow experiment tracking · Streamlit app.</p>
+      </div>
+      <figure>
+        <img src="figures/shap_summary.png" alt="SHAP summary plot showing the features with the largest impact on churn predictions" loading="lazy" style="max-width:620px;margin:0 auto">
+        <figcaption>SHAP summary: each dot is a customer; dots to the right pushed the churn score up.</figcaption>
+      </figure>
+    </details>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Tools used</h2>
+    <div class="chips" style="margin-top:20px">
+      <span class="chip">Python</span><span class="chip">pandas</span><span class="chip">scikit-learn</span>
+      <span class="chip">XGBoost</span><span class="chip">Optuna</span><span class="chip">SHAP</span>
+      <span class="chip">MLflow</span><span class="chip">Streamlit</span><span class="chip">matplotlib</span>
+    </div>
+    <div class="btns" style="margin-top:36px">
+      <a class="btn primary" href="https://telco-churn-wqufzv9zas5p3hwsx7uia6.streamlit.app/" target="_blank" rel="noopener">Try the live demo →</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Built by Harshal Kane · <a href="https://github.com/Hkane2/telco-churn">Source code</a> · <a href="https://github.com/Hkane2/telco-churn/blob/main/notebooks/CustomerChurn_Portfolio.ipynb">Full analysis notebook</a>
+  </div>
+</footer>
+
+</body>
+</html>
