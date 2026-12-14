@@ -155,7 +155,7 @@ with tab_batch:
             st.metric("Customers flagged", f"{n} of {len(out)}")
             show = (["customerID"] if "customerID" in out else []) + \
                    ["churn_score", "flag_for_retention", "Contract", "tenure", "MonthlyCharges"]
-            st.dataframe(out[show], use_container_width=True, hide_index=True)
+            st.dataframe(out[show], width="stretch", hide_index=True)
             st.download_button("Download predictions", out.to_csv(index=False),
                                "churn_predictions.csv", "text/csv")
 
